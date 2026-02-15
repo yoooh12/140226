@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>feliz san valentín 💜💚</title>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --bg-dark: #121212;
+        --lila: #d6b4fc;
+        --verde: #b0f2c2;
+        --papel: #fdfbf7;
+        --texto: #222;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        font-family: 'Quicksand', sans-serif;
+        background: radial-gradient(circle at center, #240046, #000);
+        color: white;
+        height: 100vh;
+        overflow: hidden; /* Evita scroll en la página principal */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* --- FONDO ANIMADO --- */
+    .bg-animation {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        z-index: -1;
+        pointer-events: none;
+    }
+    .circle {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0.4;
+        animation: floatUp 15s infinite linear;
+    }
+    @keyframes floatUp {
+        0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+        50% { opacity: 0.5; }
+        100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    /* --- CONFETI --- */
+    .confeti {
+        position: fixed;
+        top: -10px;
+        width: 10px; height: 10px;
+        z-index: 2000;
+        animation: caer linear forwards;
+    }
+    @keyframes caer {
+        0% { transform: translateY(0) rotate(0deg); }
+        100% { transform: translateY(110vh) rotate(720deg); }
+    }
+
+    /* --- CONTADOR --- */
+    #contadorBox {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: rgba(0, 0, 0, 0.4);
+        padding: 8px 15px;
+        border-radius: 30px;
+        border: 1px solid rgba(255,255,255,0.2);
+        backdrop-filter: blur(5px);
+        font-family: 'Courier Prime', monospace;
+        font-size: 12px;
+        z-index: 100;
+        color: var(--verde);
+        text-shadow: 0 0 5px var(--verde);
+        text-align: right;
+    }
+
+    /* --- PANTALLAS --- */
+    .screen {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        transition: opacity 0.8s ease;
+        opacity: 0;
+        pointer-events: none;
+        padding: 20px;
+    }
+    .active { opacity: 1; pointer-events: all; z-index: 10; }
+
+    /* TEXTOS */
+    h1 {
+        text-align: center;
+        font-size: 2.2rem;
+        text-shadow: 0 0 10px rgba(180,100,255,0.5);
+    }
+
+    /* BOTONES */
+    button, .btn-link {
+        padding: 12px 25px;
+        font-size: 1rem;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        font-family: 'Quicksand', sans-serif;
+        font-weight: bold;
+        transition: transform 0.2s, box-shadow 0.2s;
+        margin: 10px;
+        text-decoration: none;
+        display: inline-block;
+        -webkit-tap-highlight-color: transparent; /* Quita el azul en móviles */
+    }
+    button:active { transform: scale(0.95); }
+    
+    #si { background: var(--lila); color: #240046; }
+    #no { background: transparent; border: 2px solid var(--verde); color: var(--verde); position: relative; transition: top 0.3s, left 0.3s; }
+    .btn-link { background: var(--lila); color: #240046; border: 2px solid white; }
+
+    /* --- SOBRE (RESPONSIVE) --- */
+    .env-container {
+        position: relative;
+        width: 280px; /* Un poco más pequeño para asegurar que quepa */
+        height: 180px;
+        cursor: pointer;
+        transition: transform 1s ease;
+    }
+    .envelope {
+        position: absolute;
+        width: 100%; height: 100%;
+        background: #4a3b69;
+        border-radius: 0 0 10px 10px;
+        z-index: 2;
+    }
+    .flap {
+        position: absolute;
+        top: 0; left: 0;
+        width: 0; height: 0;
+        border-left: 140px solid transparent;
+        border-right: 140px solid transparent;
+        border-top: 100px solid #5d4a82;
+        transform-origin: top;
+        transition: transform 0.6s ease 0.2s, z-index 0.2s;
+        z-index: 5;
+    }
+    .pocket {
+        position: absolute;
+        bottom: 0; left: 0;
+        width: 0; height: 0;
+        border-left: 140px solid transparent;
+        border-right: 140px solid transparent;
+        border-bottom: 90px solid #55427a;
+        border-radius: 0 0 10px 10px;
+        z-index: 4;
+        pointer-events: none;
+    }
+
+    /* LA HOJA DE PAPEL (NUEVO MÉTODO RESPONSIVE) */
+    .letter {
+        position: absolute;
+        top: 10px; left: 15px;
+        width: 250px; height: 150px;
+        background: var(--papel);
+        border-radius: 4px;
+        z-index: 3;
+        transition: all 1s ease-in-out;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        overflow: hidden; /* Ocultamos scroll hasta que se abra */
+    }
+
+    /* MODO LECTURA (Cuando se abre el sobre) */
+    /* Aquí está la magia para que se vea bien en celular */
+    .modo-lectura .letter {
+        position: fixed !important; /* Se sale del sobre */
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) !important; /* Centrado perfecto */
+        
+        width: 85vw !important;  /* 85% del ancho de la pantalla */
+        max-width: 400px;        /* Pero no más de 400px en PC */
+        height: auto !important;
+        max-height: 80vh !important; /* No más del 80% del alto */
+        
+        z-index: 1000;
+        box-shadow: 0 0 50px rgba(0,0,0,0.5);
+        overflow-y: auto; /* Scroll si el texto es muy largo */
+        justify-content: flex-start; /* Alineación arriba */
+    }
+
+    .modo-lectura .envelope, 
+    .modo-lectura .pocket, 
+    .modo-lectura .flap,
+    .modo-lectura #clickHint {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    #typewriterText {
+        font-family: 'Courier Prime', monospace;
+        font-size: 14px; /* Tamaño legible en móvil */
+        color: #333;
+        line-height: 1.5;
+        width: 100%;
+        text-align: left;
+        white-space: pre-wrap;
+    }
+
+    /* Ajuste de fuente para pantallas muy pequeñas */
+    @media (max-width: 360px) {
+        #typewriterText { font-size: 12px; }
+        h1 { font-size: 1.8rem; }
+    }
+
+    #btnSorpresa {
+        margin-top: 20px;
+        margin-bottom: 10px;
+        padding: 10px 20px;
+        font-size: 12px;
+        background: var(--verde);
+        color: #004d2e;
+        display: none;
+        opacity: 0;
+        transition: opacity 1s;
+        flex-shrink: 0; /* Que no se aplaste */
+    }
+
+    /* --- MEMORAMA --- */
+    .grid { 
+        display: grid; 
+        grid-template-columns: repeat(3, 1fr); 
+        gap: 10px; 
+        margin-top: 10px;
+    }
+    .card {
+        width: 70px; height: 90px; /* Tamaño base */
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.6s;
+        cursor: pointer;
+    }
+    /* En pantallas pequeñas, ajustar cartas */
+    @media (max-width: 350px) {
+        .card { width: 60px; height: 80px; }
+        .grid { gap: 5px; }
+    }
+
+    .card.flipped { transform: rotateY(180deg); }
+    .face {
+        position: absolute;
+        width: 100%; height: 100%;
+        backface-visibility: hidden;
+        border-radius: 8px;
+        display: flex; justify-content: center; align-items: center;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+    .front { background: var(--lila); font-size: 24px; color: #fff; }
+    .back { 
+        transform: rotateY(180deg); 
+        background-color: #fff; 
+        background-size: cover; 
+        background-position: center;
+        border: 2px solid #fff;
+    }
+
+    #finalLinkArea { 
+        display: none; 
+        width: 90%; 
+        max-width: 500px; 
+        margin-top: 20px; 
+        text-align: center;
+        opacity: 0;
+        transition: opacity 1s;
+    }
+
+</style>
+</head>
+<body>
+
+<div class="bg-animation" id="bgAnim"></div>
+<div id="contadorBox">Cargando...</div>
+
+<div id="p1" class="screen active">
+    <h1>¿Quieres ser mi<br>San Valentín? 💜</h1>
+    <div>
+        <button id="si" onclick="irAlSobre()">Obvio si</button>
+        <button id="no">No</button>
+    </div>
+</div>
+
+<div id="p2" class="screen">
+    <div class="env-container" id="envContainer" onclick="abrirSobre()">
+        <div class="envelope"></div>
+        <div class="flap"></div>
+        <div class="pocket"></div>
+        
+        <div class="letter">
+            <div id="typewriterText"></div>
+            <button id="btnSorpresa" onclick="irAlJuego(event)">Ver sorpresa ✨</button>
+        </div>
+    </div>
+    <p id="clickHint" style="margin-top: 40px; opacity: 0.7; font-size: 0.9rem;">(Toca el sobre)</p>
+</div>
+
+<div id="p3" class="screen">
+    <h2 id="tituloJuego">Encuentra los pares 📸</h2>
+    <div class="grid" id="grid"></div>
+    
+    <div id="msgGanaste" style="display:none; text-align:center; margin-top:15px;">
+        <h3>¡Ganaste! 💜</h3>
+        <button onclick="mostrarLinkFinal()" style="background:var(--verde); color:#004d2e;">Desbloquear Video</button>
+    </div>
+
+    <div id="finalLinkArea">
+        <p style="font-size: 1.2rem; margin-bottom: 20px;">Eres muy buena, te adoroooooo 😘👀🎬</p>
+        <a href="https://drive.google.com/file/d/1ZyzlmNzP7KrNtrckDTNRol0wz9u3NDE1/view?usp=drivesdk" target="_blank" class="btn-link">
+            Ver Video Sorpresa 💜
+        </a>
+    </div>
+</div>
+
+<script>
+    // --- FONDO BURBUJAS ---
+    const bg = document.getElementById('bgAnim');
+    const colores = ['#d6b4fc', '#b0f2c2', '#ffffff'];
+    for(let i=0; i<15; i++){
+        let div = document.createElement('div');
+        div.className = 'circle';
+        div.style.width = Math.random()*80 + 20 + 'px';
+        div.style.height = div.style.width;
+        div.style.background = colores[Math.floor(Math.random()*colores.length)];
+        div.style.left = Math.random()*100 + '%';
+        div.style.animationDuration = (Math.random()*10 + 10) + 's';
+        bg.appendChild(div);
+    }
+
+    // --- CONTADOR ---
+    const start = new Date("2024-08-27T00:00:00");
+    function actualizarReloj() {
+        const now = new Date();
+        const diff = now - start;
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((diff / 1000 / 60) % 60);
+        const s = Math.floor((diff / 1000) % 60);
+        
+        // Formato para cel: salto de línea si es necesario
+        document.getElementById("contadorBox").innerHTML = 
+            `Tiempo juntas:<br>${d}d ${h}h ${m}m ${s}s`;
+    }
+    setInterval(actualizarReloj, 1000);
+    actualizarReloj();
+
+    // --- BOTON NO ESCAPISTA (TÁCTIL Y MOUSE) ---
+    const noBtn = document.getElementById("no");
+    
+    function moverBoton() {
+        const w = window.innerWidth - 100;
+        const h = window.innerHeight - 50;
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+        noBtn.style.position = "fixed";
+        noBtn.style.left = x + "px";
+        noBtn.style.top = y + "px";
+    }
+    
+    noBtn.addEventListener("mouseover", moverBoton);
+    noBtn.addEventListener("touchstart", (e) => {
+        e.preventDefault(); // Evita click
+        moverBoton();
+    });
+
+    // --- NAVEGACION ---
+    function irAlSobre() {
+        document.getElementById("p1").classList.remove("active");
+        document.getElementById("p2").classList.add("active");
+    }
+
+    let abierto = false;
+    function abrirSobre() {
+        if(abierto) return;
+        abierto = true;
+        document.getElementById("envContainer").classList.add("abierto");
+        
+        setTimeout(() => {
+            document.getElementById("envContainer").classList.add("modo-lectura");
+            setTimeout(escribirCarta, 600);
+        }, 800);
+    }
+
+    // --- TEXTO CARTA ---
+    const cartaTexto = `Hola mi amor hermosaa.
+
+Tal vez es tramposo entregarte esto hasta el final del día. Aun así espero te guste.
+Ya es 2026, y aunque pasen los años, te seguuiré eligiendo. En verdad serás mi San Valentín siempre.
+Gracias por estos más de 500 días. Eres mi persona favorita, mi bb hermosa, el amor de mi vida, mi esposa preciosa, mi vida entera, mi universo inmenso.
+No me arrepiento de nada, gracias por las mil oportunidades que me has dado, perdona las decepciones, no olvides que a pesar de todo
+quiero estar contigo para siempre. Espero que tu también.
+
+Te amo. 💜💚`;
+
+    function escribirCarta() {
+        let i = 0;
+        const speed = 40;
+        const el = document.getElementById("typewriterText");
+        function type() {
+            if (i < cartaTexto.length) {
+                el.innerHTML += cartaTexto.charAt(i) === '\n' ? '<br>' : cartaTexto.charAt(i);
+                i++;
+                setTimeout(type, speed);
+            } else {
+                const btn = document.getElementById("btnSorpresa");
+                btn.style.display = "block";
+                setTimeout(() => btn.style.opacity = 1, 100);
+            }
+        }
+        type();
+    }
+
+    function irAlJuego(e) {
+        e.stopPropagation();
+        document.getElementById("p2").classList.remove("active");
+        document.getElementById("p3").classList.add("active");
+        iniciarMemorama();
+    }
+
+    // --- MEMORAMA ---
+    const fotos = [
+        "https://i.postimg.cc/4yW5H4ph/IMG-9328.avif",
+        "https://i.postimg.cc/Dz3qZ4RH/IMG-9246.avif",
+        "https://i.postimg.cc/HLmyHD74/IMG-5499.avif",
+        "https://i.postimg.cc/ZnXWM1SG/IMG-5341.avif",
+        "https://i.postimg.cc/XYfrsHD9/IMG-4728.avif",
+        "https://i.postimg.cc/cHH64s1D/IMG-2617.avif"
+    ];
+    let mazo = [...fotos, ...fotos].sort(() => Math.random() - 0.5);
+    let seleccion = [];
+    let encontrados = 0;
+
+    function iniciarMemorama() {
+        const grid = document.getElementById("grid");
+        mazo.forEach(img => {
+            let card = document.createElement("div");
+            card.className = "card";
+            card.innerHTML = `<div class="face front">?</div><div class="face back" style="background-image: url('${img}');"></div>`;
+            card.onclick = () => voltear(card, img);
+            grid.appendChild(card);
+        });
+    }
+
+    function voltear(card, img) {
+        if(card.classList.contains("flipped") || seleccion.length >= 2) return;
+        card.classList.add("flipped");
+        seleccion.push({card, img});
+
+        if(seleccion.length === 2) {
+            if(seleccion[0].img === seleccion[1].img) {
+                encontrados++;
+                seleccion = [];
+                if(encontrados === fotos.length) {
+                    document.getElementById("msgGanaste").style.display = "block";
+                }
+            } else {
+                setTimeout(() => {
+                    seleccion[0].card.classList.remove("flipped");
+                    seleccion[1].card.classList.remove("flipped");
+                    seleccion = [];
+                }, 800);
+            }
+        }
+    }
+
+    function mostrarLinkFinal() {
+        document.getElementById("grid").style.display = "none";
+        document.getElementById("msgGanaste").style.display = "none";
+        document.getElementById("tituloJuego").innerText = "¡Sorpresa Desbloqueada! ✨";
+        
+        const linkArea = document.getElementById("finalLinkArea");
+        linkArea.style.display = "block";
+        setTimeout(() => linkArea.style.opacity = "1", 100);
+        
+        lanzarConfeti();
+    }
+
+    // --- CONFETI FUNCTION ---
+    function lanzarConfeti() {
+        const colores = ['#d6b4fc', '#b0f2c2', '#ffffff', '#ffd700'];
+        for(let i=0; i<100; i++) {
+            const confeti = document.createElement('div');
+            confeti.classList.add('confeti');
+            confeti.style.left = Math.random() * 100 + 'vw';
+            confeti.style.backgroundColor = colores[Math.floor(Math.random() * colores.length)];
+            confeti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            document.body.appendChild(confeti);
+        }
+    }
+
+</script>
+</body>
+</html>
